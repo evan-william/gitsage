@@ -38,3 +38,47 @@
 .htmx-request .htmx-indicator {
   opacity: 1;
 }
+
+button:focus-visible,
+textarea:focus-visible,
+input:focus-visible {
+  outline: 2px solid #4ade80;
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  #app-shell {
+    height: auto;
+    min-height: calc(100vh - 49px);
+    flex-direction: column;
+  }
+
+  #primary-nav {
+    display: flex;
+    width: 100%;
+    overflow-x: auto;
+    padding-top: 0;
+    border-right: 0;
+    border-bottom: 1px solid #27272a;
+  }
+
+  #primary-nav .tab-btn {
+    width: auto;
+    min-width: max-content;
+    border-left-width: 0;
+    border-bottom-width: 2px;
+  }
+
+  #app-shell > main {
+    min-height: 70vh;
+    overflow: visible;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

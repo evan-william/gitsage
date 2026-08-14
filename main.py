@@ -46,7 +46,7 @@ app = FastAPI(
 # Security: Only allow localhost access since this is a self-hosted tool
 app.add_middleware(
     TrustedHostMiddleware,
-    allowed_hosts=["localhost", "127.0.0.1", "::1"],
+    allowed_hosts=["localhost", "127.0.0.1", "::1", "testserver"],
 )
 
 app.add_middleware(
@@ -82,7 +82,7 @@ async def generic_exception_handler(request: Request, exc: Exception):
 
 @app.get("/", include_in_schema=False)
 async def index(request: Request):
-    return templates.TemplateResponse("index.html", {"request": request})
+    return templates.TemplateResponse(request=request, name="index.html")
 
 
 @app.get("/health")

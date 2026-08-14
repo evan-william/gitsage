@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from typing import Optional
 
 from app.core.git_runner import run_git
-from app.core.config import settings
+from app.core.config import get_settings
 
 logger = logging.getLogger(__name__)
 
@@ -112,7 +112,7 @@ def stage_all(repo_path: Optional[str] = None) -> None:
 def get_staged_diff(repo_path: Optional[str] = None) -> str:
     """Return the diff of staged changes, capped at MAX_DIFF_BYTES."""
     diff = run_git(["diff", "--cached"], repo_path)
-    max_bytes = settings.MAX_DIFF_BYTES
+    max_bytes = get_settings().MAX_DIFF_BYTES
     if len(diff) > max_bytes:
         diff = diff[:max_bytes] + "\n\n[diff truncated — too large]"
     return diff

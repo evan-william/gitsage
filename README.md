@@ -18,7 +18,7 @@
 ---
 
 > [!WARNING]
-> This project is currently **work in progress**. The AI Commit Writer feature contains known bugs and may not work as expected. Use with caution.
+> This project is under active development. Core Git workflows are covered by automated tests; Gemini-backed features still require end-to-end verification with your own API key.
 
 ## What is GitSage?
 
@@ -27,7 +27,7 @@ GitSage is a locally-hosted web UI for Git, built on FastAPI and HTMX. It gives 
 The standout feature is its deep integration with **Google Gemini AI**:
 
 - **AI Commit Writer** — analyses your staged diff and writes a Conventional Commits-style message in one click.
-- **AI Error Medic** — when a Git operation fails, it captures the error, explains the root cause in plain language, and (where safe) offers an auto-fix button.
+- **AI Error Medic** — when a Git operation fails, it captures the error, explains the likely cause, and can surface a whitelisted command for the user to review and copy. GitSage never auto-executes AI output.
 
 Everything runs on your machine. No data leaves your environment except the calls you explicitly make to the Gemini API.
 
@@ -55,7 +55,7 @@ Everything runs on your machine. No data leaves your environment except the call
 ### Option 1: Using Setup Script
 ```bash
 # Clone
-git clone [https://github.com/yourname/gitsage.git](https://github.com/yourname/gitsage.git)
+git clone https://github.com/evan-william/gitsage.git
 cd gitsage
 
 # Install and start
@@ -76,7 +76,7 @@ uvicorn main:app --host 127.0.0.1 --port 8000
 
 ```
 
-Open [http://localhost:8000](https://www.google.com/search?q=http://localhost:8000) in your browser.
+Open `http://localhost:8000` in your browser.
 
 ---
 
@@ -186,7 +186,7 @@ GitSage is designed for local use only. Key decisions:
 * Git commands are executed with a list of arguments (`shell=False`) — no shell injection is possible.
 * The repository path is validated and canonicalised on every request; `..` traversal is rejected.
 * Credential prompts are disabled via `GIT_TERMINAL_PROMPT=0`. Git credentials come from your system's credential store, never from GitSage.
-* AI-suggested auto-fix commands are validated against a whitelist of known-safe patterns before being presented to the user.
+* AI-suggested commands are validated against a whitelist before display, but remain copy-only and require deliberate user review outside GitSage.
 * Commit messages are sanitised to strip control characters before being passed to git.
 * The Gemini API key is read from the environment and never logged or surfaced in API responses.
 
@@ -215,4 +215,4 @@ GitSage is designed for local use only. Key decisions:
 
 ## License
 
-MIT — see [LICENSE](https://www.google.com/search?q=LICENSE).
+MIT — see [LICENSE](LICENSE).

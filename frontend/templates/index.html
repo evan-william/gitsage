@@ -59,10 +59,10 @@
   </header>
 
   <!-- Main layout -->
-  <div class="flex h-[calc(100vh-49px)]">
+  <div id="app-shell" class="flex h-[calc(100vh-49px)]">
 
     <!-- Sidebar nav -->
-    <nav class="w-48 border-r border-zinc-800 pt-4 flex-shrink-0">
+    <nav id="primary-nav" aria-label="Repository views" class="w-48 border-r border-zinc-800 pt-4 flex-shrink-0">
       <button onclick="showTab('changes')" id="tab-changes"
         class="tab-btn w-full text-left px-5 py-2 text-sm text-zinc-300 hover:text-zinc-100 hover:bg-zinc-800/50 transition-colors border-l-2 border-sage-500">
         Changes
@@ -191,13 +191,13 @@
   </div>
 
   <!-- Toast notifications -->
-  <div id="toast-container" class="fixed bottom-4 right-4 flex flex-col gap-2 z-50"></div>
+  <div id="toast-container" aria-live="polite" aria-atomic="true" class="fixed bottom-4 right-4 flex flex-col gap-2 z-50"></div>
 
   <!-- Error Medic modal -->
-  <div id="error-modal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+  <div id="error-modal" role="dialog" aria-modal="true" aria-labelledby="error-modal-title" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
     <div class="bg-zinc-900 border border-zinc-700 rounded-xl w-full max-w-2xl max-h-[80vh] flex flex-col">
       <div class="flex items-center justify-between px-5 py-3 border-b border-zinc-800">
-        <span class="font-semibold text-sm">AI Error Medic</span>
+        <span id="error-modal-title" class="font-semibold text-sm">AI Error Medic</span>
         <button onclick="closeErrorModal()" class="text-zinc-500 hover:text-zinc-200 transition-colors">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
@@ -209,10 +209,10 @@
   </div>
 
   <!-- New branch modal -->
-  <div id="branch-modal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+  <div id="branch-modal" role="dialog" aria-modal="true" aria-labelledby="branch-modal-title" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
     <div class="bg-zinc-900 border border-zinc-700 rounded-xl w-full max-w-md">
       <div class="flex items-center justify-between px-5 py-3 border-b border-zinc-800">
-        <span class="font-semibold text-sm">New Branch</span>
+        <span id="branch-modal-title" class="font-semibold text-sm">New Branch</span>
         <button onclick="closeBranchModal()" class="text-zinc-500 hover:text-zinc-200">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>

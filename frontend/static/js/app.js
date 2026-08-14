@@ -101,9 +101,10 @@ function renderFileList(containerId, files, isStaged) {
     const statusColor = { M: 'text-yellow-400', A: 'text-sage-400', D: 'text-red-400', '?': 'text-zinc-500' };
     const s = isStaged ? f.index_status : (f.work_status === '?' ? '?' : f.work_status);
     const color = statusColor[s] || 'text-zinc-400';
+    const encodedPath = encodeURIComponent(f.path);
     const action = isStaged
-      ? `<button onclick="unstageFile('${escapeHtml(f.path)}')" class="text-zinc-500 hover:text-zinc-200 transition-colors text-xs px-2">−</button>`
-      : `<button onclick="stageFile('${escapeHtml(f.path)}')" class="text-zinc-500 hover:text-sage-400 transition-colors text-xs px-2">+</button>`;
+      ? `<button data-action="unstage-file" data-value="${encodedPath}" aria-label="Unstage ${escapeHtml(f.path)}" class="text-zinc-500 hover:text-zinc-200 transition-colors text-xs px-2">−</button>`
+      : `<button data-action="stage-file" data-value="${encodedPath}" aria-label="Stage ${escapeHtml(f.path)}" class="text-zinc-500 hover:text-sage-400 transition-colors text-xs px-2">+</button>`;
 
     return `
       <div class="flex items-center justify-between px-4 py-2 hover:bg-zinc-800/50 transition-colors group">
@@ -212,8 +213,8 @@ async function loadBranches() {
           <span class="text-xs ${b.is_current ? 'text-zinc-100' : 'text-zinc-400'}">${escapeHtml(b.name)}</span>
         </div>
         <div class="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-          ${!b.is_current ? `<button onclick="checkoutBranch('${escapeHtml(b.name)}')" class="text-xs text-zinc-400 hover:text-zinc-100 px-2 py-0.5 rounded hover:bg-zinc-700">Switch</button>` : ''}
-          ${!b.is_current ? `<button onclick="deleteBranchConfirm('${escapeHtml(b.name)}')" class="text-xs text-zinc-500 hover:text-red-400 px-2 py-0.5 rounded hover:bg-zinc-700">Delete</button>` : ''}
+          ${!b.is_current ? `<button data-action="checkout-branch" data-value="${encodeURIComponent(b.name)}" class="text-xs text-zinc-400 hover:text-zinc-100 px-2 py-0.5 rounded hover:bg-zinc-700">Switch</button>` : ''}
+          ${!b.is_current ? `<button data-action="delete-branch" data-value="${encodeURIComponent(b.name)}" class="text-xs text-zinc-500 hover:text-red-400 px-2 py-0.5 rounded hover:bg-zinc-700">Delete</button>` : ''}
         </div>
       </div>`).join('') || '<div class="px-4 py-8 text-center text-zinc-600 text-xs">No branches.</div>';
   } catch (err) {
@@ -343,9 +344,9 @@ async function handleGitError(err, context) {
       ${result.auto_fix ? `
         <div class="bg-zinc-800 rounded p-3 flex items-center justify-between gap-3">
           <code class="text-xs text-sage-400">${escapeHtml(result.auto_fix)}</code>
-          <button onclick="runAutoFix('${escapeHtml(result.auto_fix)}')"
+          <button data-action="copy-command" data-value="${encodeURIComponent(result.auto_fix)}"
             class="flex-shrink-0 text-xs px-3 py-1 bg-sage-600 text-white rounded hover:bg-sage-700 transition-colors">
-            Run Fix
+            Copy command
           </button>
         </div>` : ''}
       <pre class="bg-zinc-800 rounded p-3 text-xs text-red-300 overflow-x-auto whitespace-pre-wrap mt-2">${escapeHtml(stderr)}</pre>`;
@@ -358,13 +359,13 @@ function closeErrorModal() {
   document.getElementById('error-modal').classList.add('hidden');
 }
 
-async function runAutoFix(cmd) {
-  // The command is posted to a dedicated endpoint rather than executed client-side
-  // (the server validates it against a whitelist before running)
-  showToast(`Running: ${cmd}`, 'info');
-  closeErrorModal();
-  // Refresh state after fix attempt
-  setTimeout(loadChanges, 1500);
+async function copySuggestedCommand(cmd) {
+  try {
+    await navigator.clipboard.writeText(cmd);
+    showToast('Command copied. Review it before running.', 'success');
+  } catch {
+    showToast('Copy failed. Select the command manually.', 'error');
+  }
 }
 
 // ── Toast notifications ───────────────────────────────────────────────────────
@@ -406,6 +407,21 @@ document.getElementById('branch-modal').addEventListener('click', function (e) {
 // Enter key in branch modal
 document.getElementById('new-branch-name').addEventListener('keydown', function (e) {
   if (e.key === 'Enter') createBranch();
+});
+
+document.addEventListener('click', (event) => {
+  const trigger = event.target.closest('[data-action]');
+  if (!trigger) return;
+  const value = decodeURIComponent(trigger.dataset.value || '');
+  const actions = {
+    'stage-file': stageFile,
+    'unstage-file': unstageFile,
+    'checkout-branch': checkoutBranch,
+    'delete-branch': deleteBranchConfirm,
+    'copy-command': copySuggestedCommand,
+  };
+  const handler = actions[trigger.dataset.action];
+  if (handler) handler(value);
 });
 
 // Initial load

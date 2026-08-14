@@ -13,7 +13,7 @@ from typing import Optional
 
 import httpx
 
-from app.core.config import settings
+from app.core.config import get_settings
 from app.core.exceptions import AINotConfiguredError, AIServiceError
 
 logger = logging.getLogger(__name__)
@@ -48,6 +48,7 @@ Keep your response concise and practical. Never suggest force-pushing to shared 
 
 async def _call_gemini(prompt: str, system_prompt: str) -> str:
     """Make a single call to the Gemini generateContent API."""
+    settings = get_settings()
     if not settings.gemini_configured:
         raise AINotConfiguredError()
 

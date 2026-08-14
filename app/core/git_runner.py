@@ -14,7 +14,7 @@ import subprocess
 from pathlib import Path
 from typing import Optional
 
-from app.core.config import settings
+from app.core.config import get_settings
 from app.core.exceptions import GitCommandError, InvalidPathError, RepoNotFoundError
 
 logger = logging.getLogger(__name__)
@@ -27,7 +27,7 @@ def _resolve_repo(repo_path: Optional[str] = None) -> Path:
     Resolve and validate a repository path.
     Prevents path traversal by ensuring the resolved path stays within an allowed root.
     """
-    raw = repo_path or settings.DEFAULT_REPO_PATH
+    raw = repo_path or get_settings().DEFAULT_REPO_PATH
     resolved = Path(raw).resolve()
 
     if not resolved.exists():
