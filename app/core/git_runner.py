@@ -45,6 +45,8 @@ def run_git(
     args: list[str],
     repo_path: Optional[str] = None,
     capture_stderr: bool = True,
+    *,
+    preserve_stdout: bool = False,
 ) -> str:
     """
     Run a git command and return stdout as a string.
@@ -53,6 +55,7 @@ def run_git(
         args: Git subcommand and flags, e.g. ["status", "--short"].
         repo_path: Repository directory. Defaults to settings.DEFAULT_REPO_PATH.
         capture_stderr: Whether to capture stderr (useful for diff/log).
+        preserve_stdout: Decode Git's UTF-8 output without rewriting line endings.
 
     Raises:
         GitCommandError: If git exits with a non-zero code.
@@ -68,7 +71,7 @@ def run_git(
         result = subprocess.run(
             cmd,
             capture_output=True,
-            text=True,
+            text=not preserve_stdout,
             timeout=_GIT_TIMEOUT,
             # Explicitly inherit a clean, minimal environment to avoid leaking
             # sensitive variables from the parent process.
@@ -84,13 +87,17 @@ def run_git(
         raise GitCommandError("git executable not found. Is git installed?")
 
     if result.returncode != 0:
-        stderr = result.stderr.strip()
+        stderr = (
+            result.stderr.decode("utf-8", errors="replace") if preserve_stdout else result.stderr
+        ).strip()
         logger.warning("Git error (exit %d): %s", result.returncode, stderr)
         raise GitCommandError(
             message=f"Git command failed: {' '.join(args[:2])}",
             stderr=stderr,
         )
 
+    if preserve_stdout:
+        return result.stdout.decode("utf-8")
     return result.stdout
 
 

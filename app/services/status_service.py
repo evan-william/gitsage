@@ -39,28 +39,28 @@ class RepoStatus:
 
 def _parse_porcelain(output: str) -> list[FileStatus]:
     files = []
-    for line in output.splitlines():
-        if len(line) < 4:
+    records = iter(output.split("\x00"))
+    for record in records:
+        if len(record) < 4:
             continue
-        x = line[0]
-        y = line[1]
-        # Path starts at index 3; handle renames (-> separator)
-        path_part = line[3:]
-        path = path_part.split(" -> ")[-1]
-        files.append(FileStatus(path=path, index_status=x, work_status=y))
+        x, y = record[:2]
+        files.append(FileStatus(path=record[3:], index_status=x, work_status=y))
+        if x in "RC" or y in "RC":
+            # In NUL-delimited output, Git emits the original path after the destination.
+            next(records, None)
     return files
 
 
 def get_status(repo_path: Optional[str] = None) -> RepoStatus:
     """Return a structured representation of the current working tree status."""
-    raw = run_git(["status", "--porcelain=v1", "--branch"], repo_path)
-    lines = raw.splitlines()
+    raw = run_git(["status", "--porcelain=v1", "--branch", "-z"], repo_path, preserve_stdout=True)
+    first, _, changes = raw.partition("\x00")
 
     branch = "unknown"
     ahead = behind = 0
 
-    if lines and lines[0].startswith("## "):
-        header = lines[0][3:]
+    if first.startswith("## "):
+        header = first[3:]
         # Format: "main...origin/main [ahead N, behind M]"
         parts = header.split("...")
         branch = parts[0]
@@ -73,7 +73,7 @@ def get_status(repo_path: Optional[str] = None) -> RepoStatus:
                 elif segment.startswith("behind"):
                     behind = int(segment.split()[-1])
 
-    all_files = _parse_porcelain("\n".join(lines[1:]))
+    all_files = _parse_porcelain(changes if first.startswith("## ") else raw)
 
     staged = [f for f in all_files if f.is_staged and f.index_status not in ("?", "!")]
     unstaged = [f for f in all_files if f.is_unstaged and f.index_status != "?"]
